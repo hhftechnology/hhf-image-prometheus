@@ -1,0 +1,4 @@
+package main
+import("fmt";"os";"strings";"syscall")
+func fail(){fmt.Fprintln(os.Stderr,"invalid or unavailable Prometheus configuration");os.Exit(1)}
+func main(){p:="/prometheus/etc/default.yml";if val:=os.Getenv("PROMETHEUS_CONFIG");val!=""{if len(val)>1048576||strings.ContainsRune(val,0){fail()};if err:=os.MkdirAll("/prometheus/run",0700);err!=nil{fail()};f,e:=os.CreateTemp("/prometheus/run","config-*.yml");if e!=nil{fail()};_,e=f.WriteString(val);c:=f.Close();if e!=nil||c!=nil{fail()};p=f.Name()};args:=[]string{"--config.file="+p,"--web.listen-address=0.0.0.0:9090","--log.format=json","--auto-gomaxprocs","--auto-gomemlimit","--storage.tsdb.path=/prometheus/var"};if len(os.Args)>1{args=os.Args[1:]};if err:=syscall.Exec("/usr/local/bin/prometheus",append([]string{"prometheus"},args...),os.Environ());err!=nil{fail()}}
